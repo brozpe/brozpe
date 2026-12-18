@@ -14,6 +14,7 @@ interface CheckoutOrder {
   utr?: string | null;
   expiresAt: string;
   businessName: string;
+  returnUrl?: string | null;
 }
 
 export default function HostedCheckoutPage() {
@@ -62,6 +63,18 @@ export default function HostedCheckoutPage() {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
+  }, [order]);
+
+  useEffect(() => {
+    if (!order || order.status !== 'FAILED') return;
+    const t = setTimeout(() => {
+      if (order.returnUrl) {
+        window.location.href = `${order.returnUrl}${order.returnUrl.includes('?') ? '&' : '?'}brozpe_status=failed&orderId=${order.orderId}`;
+      } else {
+        window.history.back();
+      }
+    }, 5000);
+    return () => clearTimeout(t);
   }, [order]);
 
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
@@ -149,7 +162,7 @@ export default function HostedCheckoutPage() {
               </h2>
               <p className="mt-1 text-sm text-slate-500">
                 {order.status === 'FAILED'
-                  ? 'This payment was declined or rejected. Please try again.'
+                  ? 'This payment was declined or rejected. Redirecting back in 5 seconds...'
                   : 'This QR code has expired. Please create a new order.'}
               </p>
             </div>

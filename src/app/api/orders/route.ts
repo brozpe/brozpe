@@ -11,6 +11,7 @@ const createOrderSchema = z.object({
   customerRef: z.string().max(120).optional(),
   businessId: z.string().optional(),
   note: z.string().max(80).optional(),
+  returnUrl: z.string().url().optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -85,6 +86,7 @@ export async function POST(req: NextRequest) {
         status: 'PENDING',
         upiDeepLink,
         customerRef: parsed.data.customerRef ?? null,
+        metadata: parsed.data.returnUrl ? JSON.stringify({ returnUrl: parsed.data.returnUrl }) : null,
         expiresAt,
       },
     });

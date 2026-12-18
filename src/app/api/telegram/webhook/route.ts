@@ -48,9 +48,7 @@ export async function POST(req: NextRequest) {
       details: { orderId: updated.orderId, amount: updated.amount },
     });
 
-    if (action === 'approve') {
-      await dispatchBusinessWebhook(updated.id);
-    }
+    await dispatchBusinessWebhook(updated.id);
 
     await sendPaymentEmail({
       to: updated.business.ownerEmail,

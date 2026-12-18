@@ -42,6 +42,15 @@ export async function GET(
   const qrDataUrl =
     order.status === 'PENDING' ? await generateUpiQrDataUrl(order.upiDeepLink) : null;
 
+  let returnUrl: string | null = null;
+  if (order.metadata) {
+    try {
+      returnUrl = JSON.parse(order.metadata).returnUrl ?? null;
+    } catch {
+      returnUrl = null;
+    }
+  }
+
   return NextResponse.json({
     order: {
       orderId: order.orderId,
@@ -54,6 +63,7 @@ export async function GET(
       paidAt: order.paidAt,
       expiresAt: order.expiresAt,
       businessName: order.business.name,
+      returnUrl,
     },
   });
 }
