@@ -141,12 +141,16 @@ export default function HostedCheckoutPage() {
                 </p>
               )}
             </div>
-          ) : order.status === 'EXPIRED' ? (
+          ) : order.status === 'EXPIRED' || order.status === 'FAILED' ? (
             <div className="py-6">
               <XCircle className="mx-auto h-16 w-16 text-rose-500" />
-              <h2 className="mt-4 text-xl font-bold text-slate-900">Payment Expired</h2>
+              <h2 className="mt-4 text-xl font-bold text-slate-900">
+                {order.status === 'FAILED' ? 'Payment Failed' : 'Payment Expired'}
+              </h2>
               <p className="mt-1 text-sm text-slate-500">
-                This QR code has expired. Please create a new order.
+                {order.status === 'FAILED'
+                  ? 'This payment was declined or rejected. Please try again.'
+                  : 'This QR code has expired. Please create a new order.'}
               </p>
             </div>
           ) : (
