@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit, hashToken, recordAuditLog } from '@/lib/security';
 import { buildUpiDeepLink, generateUpiQrDataUrl } from '@/lib/upi';
+import { sendTelegramOrderAlert } from '@/lib/telegram';
 
 const createOrderSchema = z.object({
   amount: z.number().positive().max(100000),
@@ -94,6 +95,12 @@ export async function POST(req: NextRequest) {
       actor: authHeader ? 'API_KEY' : 'DASHBOARD',
       ipAddress: ip,
       details: { orderId, amount: parsed.data.amount },
+    });
+
+    await sendTelegramOrderAlert({
+      orderId,
+      businessName: business.name,
+      amount: parsed.data.amount,
     });
 
     return NextResponse.json(
