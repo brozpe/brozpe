@@ -31,9 +31,9 @@ export async function POST(req: NextRequest) {
     return res;
   }
 
-  // 2. Check Business Login
-  const business = await prisma.business.findUnique({
-    where: { ownerEmail: email },
+  // 2. Check Business Login (case-insensitive)
+  const business = await prisma.business.findFirst({
+    where: { ownerEmail: { equals: email, mode: 'insensitive' } },
   });
 
   if (!business || !business.ownerPasswordHash) {
