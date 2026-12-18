@@ -68,6 +68,22 @@ export async function PATCH(
     return NextResponse.json({ ok: true, business });
   }
 
+  if (typeof body.webhookUrl === 'string') {
+    const url = body.webhookUrl.trim();
+    const business = await prisma.business.update({
+      where: { id },
+      data: { webhookUrl: url || null },
+      select: { id: true, name: true, webhookUrl: true },
+    });
+    await recordAuditLog({
+      businessId: business.id,
+      action: 'BUSINESS_WEBHOOK_UPDATED',
+      actor: session.email,
+      details: { webhookUrl: business.webhookUrl },
+    });
+    return NextResponse.json({ ok: true, business });
+  }
+
   if (typeof body.isActive !== 'boolean') {
     return NextResponse.json({ error: 'isActive or ownerPassword required' }, { status: 400 });
   }
