@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
       orderId,
       businessName: business.name,
       amount: parsed.data.amount,
+      chatId: business.telegramChatId,
     });
 
     return NextResponse.json(

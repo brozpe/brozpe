@@ -13,6 +13,7 @@ const createBusinessSchema = z.object({
   ownerEmail: z.string().email(),
   ownerPassword: z.string().min(6).max(64),
   webhookUrl: z.string().url().optional().or(z.literal('')),
+  telegramChatId: z.string().max(40).optional().or(z.literal('')),
 });
 
 export async function GET() {
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, slug, upiId, upiName, ownerEmail, ownerPassword, webhookUrl } = parsed.data;
+    const { name, slug, upiId, upiName, ownerEmail, ownerPassword, webhookUrl, telegramChatId } = parsed.data;
     const existing = await prisma.business.findFirst({
       where: { OR: [{ slug }, { ownerEmail }] },
     });
@@ -87,6 +88,7 @@ export async function POST(req: NextRequest) {
         listenerTokenHash: keys.listenerTokenHash,
         webhookSecret: keys.webhookSecret,
         webhookUrl: webhookUrl || null,
+        telegramChatId: telegramChatId || null,
       },
     });
 

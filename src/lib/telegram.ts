@@ -2,9 +2,10 @@ export async function sendTelegramOrderAlert(params: {
   orderId: string;
   businessName: string;
   amount: number;
+  chatId?: string | null;
 }) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const chatId = params.chatId || process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) return;
 
   const text =
