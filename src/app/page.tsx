@@ -180,6 +180,25 @@ export default function BrozPeDashboard() {
     loadAll();
   }
 
+  async function handleResetBusinessPassword(biz: Business) {
+    const newPass = prompt(`Enter new login password for "${biz.name}" (min 6 chars):`);
+    if (!newPass) return;
+    if (newPass.length < 6) {
+      alert('Password must be at least 6 characters.');
+      return;
+    }
+    const res = await fetch(`/api/businesses/${biz.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ownerPassword: newPass }),
+    });
+    if (res.ok) {
+      alert(`Password updated for ${biz.name}!`);
+    } else {
+      alert('Failed to update password.');
+    }
+  }
+
   async function handleGenerateQr(e: React.FormEvent) {
     e.preventDefault();
     const targetBiz = user?.businessId || selectedBusinessId || businesses[0]?.id;
@@ -407,6 +426,13 @@ export default function BrozPeDashboard() {
                               <PlayCircle className="h-3.5 w-3.5" /> Activate
                             </>
                           )}
+                        </button>
+                        <button
+                          onClick={() => handleResetBusinessPassword(biz)}
+                          title="Change Password"
+                          className="inline-flex items-center rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+                        >
+                          <KeyRound className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteBusiness(biz)}

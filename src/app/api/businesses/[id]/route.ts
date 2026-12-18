@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -13,21 +14,39 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
-  const { isActive } = await req.json();
+  const body = await req.json();
 
-  if (typeof isActive !== 'boolean') {
-    return NextResponse.json({ error: 'isActive boolean required' }, { status: 400 });
+  if (typeof body.ownerPassword === 'string') {
+    if (body.ownerPassword.length < 6) {
+      return NextResponse.json({ error: 'Password must be at least 6 characters' }, { status: 400 });
+    }
+    const ownerPasswordHash = await bcrypt.hash(body.ownerPassword, 10);
+    const business = await prisma.business.update({
+      where: { id },
+      data: { ownerPasswordHash },
+      select: { id: true, name: true },
+    });
+    await recordAuditLog({
+      businessId: business.id,
+      action: 'BUSINESS_PASSWORD_CHANGED',
+      actor: session.email,
+    });
+    return NextResponse.json({ ok: true, business });
+  }
+
+  if (typeof body.isActive !== 'boolean') {
+    return NextResponse.json({ error: 'isActive or ownerPassword required' }, { status: 400 });
   }
 
   const business = await prisma.business.update({
     where: { id },
-    data: { isActive },
+    data: { isActive: body.isActive },
     select: { id: true, name: true, isActive: true },
   });
 
   await recordAuditLog({
     businessId: business.id,
-    action: isActive ? 'BUSINESS_ACTIVATED' : 'BUSINESS_STOPPED',
+    action: body.isActive ? 'BUSINESS_ACTIVATED' : 'BUSINESS_STOPPED',
     actor: session.email,
   });
 
