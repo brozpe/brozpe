@@ -10,8 +10,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Too many login attempts' }, { status: 429 });
   }
 
-  const { email, password } = await req.json();
-  const adminEmail = process.env.ADMIN_EMAIL ?? 'admin@brozpe.in';
+  const body = await req.json();
+  const email = String(body.email ?? '').trim().toLowerCase();
+  const password = String(body.password ?? '');
+  const adminEmail = (process.env.ADMIN_EMAIL ?? 'admin@brozpe.in').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD ?? 'brozpe2026';
 
   // 1. Check Super Admin
