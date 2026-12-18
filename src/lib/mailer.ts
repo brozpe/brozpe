@@ -14,10 +14,19 @@ export async function sendPaymentEmail(params: {
   if (!user || !pass || !params.to) return;
 
   try {
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user, pass },
-    });
+    const host = process.env.SMTP_HOST;
+    const port = Number(process.env.SMTP_PORT ?? 587);
+    const transporter = host
+      ? nodemailer.createTransport({
+          host,
+          port,
+          secure: port === 465,
+          auth: { user, pass },
+        })
+      : nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user, pass },
+        });
 
     const isPaid = params.status === 'PAID';
     const subject = `${isPaid ? '✅ Payment Received' : '❌ Payment Failed'}: ₹${params.amount.toFixed(2)} (${params.businessName})`;
