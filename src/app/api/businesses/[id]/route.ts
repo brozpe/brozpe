@@ -34,6 +34,21 @@ export async function PATCH(
     return NextResponse.json({ ok: true, business });
   }
 
+  if (typeof body.telegramChatId === 'string') {
+    const business = await prisma.business.update({
+      where: { id },
+      data: { telegramChatId: body.telegramChatId.trim() || null },
+      select: { id: true, name: true, telegramChatId: true },
+    });
+    await recordAuditLog({
+      businessId: business.id,
+      action: 'BUSINESS_TELEGRAM_UPDATED',
+      actor: session.email,
+      details: { telegramChatId: business.telegramChatId },
+    });
+    return NextResponse.json({ ok: true, business });
+  }
+
   if (typeof body.isActive !== 'boolean') {
     return NextResponse.json({ error: 'isActive or ownerPassword required' }, { status: 400 });
   }

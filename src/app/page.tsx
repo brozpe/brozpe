@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  MessageSquare,
   PauseCircle,
   PlayCircle,
   Plus,
@@ -196,6 +197,22 @@ export default function BrozPeDashboard() {
       alert(`Password updated for ${biz.name}!`);
     } else {
       alert('Failed to update password.');
+    }
+  }
+
+  async function handleSetTelegramGroup(biz: Business) {
+    const chatId = prompt(`Enter Telegram Group Chat ID for "${biz.name}" (e.g. -1001234567890):`);
+    if (chatId === null) return;
+    const res = await fetch(`/api/businesses/${biz.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telegramChatId: chatId.trim() }),
+    });
+    if (res.ok) {
+      alert(`Telegram Group updated for ${biz.name}!`);
+      loadAll();
+    } else {
+      alert('Failed to update Telegram Group.');
     }
   }
 
@@ -426,6 +443,13 @@ export default function BrozPeDashboard() {
                               <PlayCircle className="h-3.5 w-3.5" /> Activate
                             </>
                           )}
+                        </button>
+                        <button
+                          onClick={() => handleSetTelegramGroup(biz)}
+                          title="Set Telegram Group ID"
+                          className="inline-flex items-center rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+                        >
+                          <MessageSquare className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleResetBusinessPassword(biz)}
