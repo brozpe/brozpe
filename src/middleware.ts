@@ -11,6 +11,7 @@ export function middleware(req: NextRequest) {
     pathname.startsWith('/api/auth') ||
     pathname.startsWith('/api/verify') ||
     pathname.startsWith('/api/orders') ||
+    pathname.startsWith('/api/telegram') ||
     pathname.startsWith('/_next') ||
     pathname === '/favicon.ico'
   ) {
