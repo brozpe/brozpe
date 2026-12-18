@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { hashToken, recordAuditLog } from '@/lib/security';
 import { dispatchBusinessWebhook } from '@/lib/webhook';
+import { sendPaymentEmail } from '@/lib/mailer';
 
 const merchantVerifySchema = z.object({
   orderId: z.string().min(4),
@@ -86,6 +87,15 @@ export async function POST(req: NextRequest) {
     });
 
     await dispatchBusinessWebhook(result.order.id);
+    await sendPaymentEmail({
+      to: business.ownerEmail,
+      businessName: business.name,
+      orderId: result.order.orderId,
+      amount: result.order.amount,
+      status: 'PAID',
+      utr,
+      verifiedVia: `MERCHANT_API:${provider}`,
+    });
 
     return NextResponse.json({
       verified: true,

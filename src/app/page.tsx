@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  Mail,
   MessageSquare,
   PauseCircle,
   PlayCircle,
@@ -213,6 +214,22 @@ export default function BrozPeDashboard() {
       loadAll();
     } else {
       alert('Failed to update Telegram Group.');
+    }
+  }
+
+  async function handleEditBusinessEmail(biz: Business) {
+    const newEmail = prompt(`Enter new email for "${biz.name}":`, biz.ownerEmail ?? '');
+    if (!newEmail) return;
+    const res = await fetch(`/api/businesses/${biz.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ownerEmail: newEmail.trim() }),
+    });
+    if (res.ok) {
+      alert(`Email updated for ${biz.name}!`);
+      loadAll();
+    } else {
+      alert('Failed to update email (might already be in use).');
     }
   }
 
@@ -443,6 +460,13 @@ export default function BrozPeDashboard() {
                               <PlayCircle className="h-3.5 w-3.5" /> Activate
                             </>
                           )}
+                        </button>
+                        <button
+                          onClick={() => handleEditBusinessEmail(biz)}
+                          title="Change Business Email"
+                          className="inline-flex items-center rounded-lg border border-slate-200 p-1.5 text-slate-500 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleSetTelegramGroup(biz)}

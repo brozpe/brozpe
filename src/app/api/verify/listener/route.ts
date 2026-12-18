@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { hashToken, recordAuditLog } from '@/lib/security';
 import { dispatchBusinessWebhook } from '@/lib/webhook';
+import { sendPaymentEmail } from '@/lib/mailer';
 
 const listenerSchema = z.object({
   amount: z.number().positive().optional(),
@@ -118,6 +119,15 @@ export async function POST(req: NextRequest) {
     });
 
     await dispatchBusinessWebhook(updatedOrder.order.id);
+    await sendPaymentEmail({
+      to: business.ownerEmail,
+      businessName: business.name,
+      orderId: updatedOrder.order.orderId,
+      amount,
+      status: 'PAID',
+      utr,
+      verifiedVia: 'ANDROID_LISTENER',
+    });
 
     return NextResponse.json({
       verified: true,

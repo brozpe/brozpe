@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { recordAuditLog } from '@/lib/security';
 import { dispatchBusinessWebhook } from '@/lib/webhook';
+import { sendPaymentEmail } from '@/lib/mailer';
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
         verifiedVia: 'TELEGRAM_APPROVE',
         paidAt: action === 'approve' ? now : null,
       },
+      include: { business: true },
     });
 
     await recordAuditLog({
@@ -49,6 +51,15 @@ export async function POST(req: NextRequest) {
     if (action === 'approve') {
       await dispatchBusinessWebhook(updated.id);
     }
+
+    await sendPaymentEmail({
+      to: updated.business.ownerEmail,
+      businessName: updated.business.name,
+      orderId: updated.orderId,
+      amount: updated.amount,
+      status: updated.status,
+      verifiedVia: updated.verifiedVia,
+    });
 
     await answerCallback(cb.id, action === 'approve' ? '✅ Marked as PAID' : '❌ Marked as FAILED');
     await editTelegramMessage(

@@ -49,6 +49,25 @@ export async function PATCH(
     return NextResponse.json({ ok: true, business });
   }
 
+  if (typeof body.ownerEmail === 'string') {
+    const email = body.ownerEmail.trim().toLowerCase();
+    if (!email.includes('@')) {
+      return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
+    }
+    const business = await prisma.business.update({
+      where: { id },
+      data: { ownerEmail: email },
+      select: { id: true, name: true, ownerEmail: true },
+    });
+    await recordAuditLog({
+      businessId: business.id,
+      action: 'BUSINESS_EMAIL_UPDATED',
+      actor: session.email,
+      details: { ownerEmail: business.ownerEmail },
+    });
+    return NextResponse.json({ ok: true, business });
+  }
+
   if (typeof body.isActive !== 'boolean') {
     return NextResponse.json({ error: 'isActive or ownerPassword required' }, { status: 400 });
   }
