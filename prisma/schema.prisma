@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Business {
+  id                String       @id @default(cuid())
+  name              String
+  slug              String       @unique
+  upiId             String
+  upiName           String
+  ownerEmail        String?      @unique
+  ownerPasswordHash String?
+  publicKey         String       @unique
+  secretKeyHash     String
+  listenerTokenHash String
+  webhookUrl        String?
+  webhookSecret     String
+  isActive          Boolean      @default(true)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  orders            Order[]
+  auditLogs         AuditLog[]
+}
+
+model Order {
+  id          String       @id @default(cuid())
+  orderId     String       @unique
+  businessId  String
+  business    Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  amount      Float
+  currency    String       @default("INR")
+  status      String       @default("PENDING") // PENDING | PAID | EXPIRED | FAILED
+  upiDeepLink String
+  utr         String?      @unique
+  verifiedVia String?      // ANDROID_LISTENER | MERCHANT_API
+  customerRef String?
+  metadata    String?
+  expiresAt   DateTime
+  paidAt      DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  webhookLogs WebhookLog[]
+
+  @@index([businessId, status])
+  @@index([amount, status])
+}
+
+model WebhookLog {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  url          String
+  payload      String
+  statusCode   Int?
+  responseBody String?
+  success      Boolean  @default(false)
+  attempt      Int      @default(1)
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  action     String
+  actor      String
+  ipAddress  String?
+  details    String?
+  createdAt  DateTime  @default(now())
+
+  @@index([businessId, createdAt])
+}
